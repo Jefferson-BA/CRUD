@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Usuarios</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --border: #e8e4df;
+      --text: #1a1714;
+      --muted: #9b948c;
+      --accent: #c96a3a;
+      --accent-light: #f5ede7;
+      --danger: #c0392b;
+      --danger-light: #fdf0ef;
+      --blue: #2c5f8a;
+      --blue-light: #eaf1f8;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 24px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 36px;
+    }
+
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.2rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .header h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .header p {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+    }
+
+    /* Add form */
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .add-row input {
+      flex: 1;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-row input::placeholder { color: var(--muted); }
+    .add-row input:focus { border-color: var(--accent); }
+
+    .btn-add {
+      padding: 11px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-add:hover { opacity: 0.88; }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* Divider label */
+    .list-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    /* List */
+    #lista {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .user-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.22s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0;
+    }
+
+    .user-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 400;
+      outline: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .user-input:focus {
+      background: var(--bg);
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-icon:active { transform: scale(0.93); }
+
+    .btn-edit-icon {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+    .btn-edit-icon:hover { background: #d4e6f3; }
+
+    .btn-del-icon {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+    .btn-del-icon:hover { background: #f9dedd; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 40px 0 10px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .empty-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.35;
+    }
+
+    /* Count badge */
+    .count-badge {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="header">
+    <h1>Gestión de <em>Usuarios</em></h1>
+    <p>Administra tu lista de forma sencilla</p>
+  </div>
+
+  <div class="add-row">
+    <input id="nombre" placeholder="Nombre del usuario…" autocomplete="off">
+    <button class="btn-add" onclick="agregar()">+ Agregar</button>
+  </div>
+
+  <div class="list-label">
+    Lista <span id="badge" class="count-badge">0</span>
+  </div>
+
+  <ul id="lista"></ul>
+</div>
+
+<script>
+  const API = "/usuarios";
+
+  async function cargar() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const lista = document.getElementById("lista");
+    const badge = document.getElementById("badge");
+
+    badge.textContent = data.length;
+
+    if (data.length === 0) {
+      lista.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">👤</div>
+          <div>Sin usuarios aún</div>
+        </div>`;
+      return;
+    }
+
+    lista.innerHTML = "";
+    data.forEach(u => {
+      const initial = u.nombre.charAt(0).toUpperCase();
+      const li = document.createElement("li");
+      li.className = "user-item";
+      li.innerHTML = `
+        <div class="user-avatar">${initial}</div>
+        <input class="user-input" value="${u.nombre}" id="input-${u.id}">
+        <div class="actions">
+          <button class="btn-icon btn-edit-icon" title="Guardar cambios" onclick="actualizar(${u.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </button>
+          <button class="btn-icon btn-del-icon" title="Eliminar usuario" onclick="eliminar(${u.id})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      `;
+      lista.appendChild(li);
+    });
+  }
+
+  async function agregar() {
+    const input = document.getElementById("nombre");
+    const nombre = input.value.trim();
+    if (!nombre) { input.focus(); return; }
+
+    await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre })
+    });
+
+    input.value = "";
+    cargar();
+  }
+
+  async function actualizar(id) {
+    const nombre = document.getElementById("input-" + id).value.trim();
+    await fetch(API + "/" + id, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre })
+    });
+    cargar();
+  }
+
+  async function eliminar(id) {
+    if (!confirm("¿Eliminar este usuario?")) return;
+    await fetch(API + "/" + id, { method: "DELETE" });
+    cargar();
+  }
+
+  document.getElementById("nombre").addEventListener("keydown", e => {
+    if (e.key === "Enter") agregar();
+  });
+
+  cargar();
+</script>
+
+</body>
+</html>
