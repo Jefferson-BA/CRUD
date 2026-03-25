@@ -118,7 +118,17 @@ app.delete("/usuarios/:id", async (req, res) => {
 /* ============================
    🚀 INICIAR SERVIDOR
 ============================ */
-app.listen(PORT, async () => {
-  console.log(`🚀 Servidor en puerto ${PORT}`);
-  await initDB(); // 👈 crea tabla automáticamente
-});
+async function startServer() {
+  try {
+    await initDB(); // 👈 primero crea tabla
+
+    app.listen(PORT, () => {
+      console.log(`🚀 Servidor en puerto ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("❌ Error iniciando servidor:", error);
+  }
+}
+
+startServer();
